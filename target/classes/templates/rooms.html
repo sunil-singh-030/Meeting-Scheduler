@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rooms</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+<nav class="navbar">
+    <div class="brand">Smart Meeting Room Scheduler</div>
+    <div class="nav-links">
+        <a href="/">Dashboard</a>
+        <a href="/rooms.html">Rooms</a>
+        <a href="/bookings.html">Bookings</a>
+        <a href="/availability.html">Availability</a>
+        <a href="/optimizer.html">Optimizer</a>
+    </div>
+    <div class="nav-actions">
+        <span class="auth-status" data-auth-status>Signed out</span>
+        <a href="/login" class="login-link" data-auth-link>Sign in</a>
+    </div>
+</nav>
+
+<main class="container">
+    <section class="card">
+        <h2>Rooms</h2>
+        <form id="room-form" class="inline-form">
+            <input id="room-name" placeholder="Room name" required>
+            <input id="room-capacity" type="number" placeholder="Capacity" required>
+            <button type="submit">Add Room</button>
+        </form>
+        <div id="room-message" class="message"></div>
+        <table>
+            <thead>
+            <tr><th>Name</th><th>Capacity</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="room-table-body"></tbody>
+        </table>
+    </section>
+</main>
+
+<script src="/js/app.js"></script>
+<script>
+    async function loadRooms() {
+        try {
+            const response = await window.apiRequest('/api/rooms');
+            const rooms = await response.json();
+            const body = document.getElementById('room-table-body');
+            body.innerHTML = '';
+            rooms.forEach(room => {
+                const row = document.createElement('tr');
+                row.innerHTML = `<td>${room.name}</td><td>${room.capacity}</td><td><button onclick="deleteRoom(${room.id})">Delete</button></td>`;
+                body.appendChild(row);
+            });
+        } catch (error) {
+            document.getElementById('room-table-body').innerHTML = '<tr><td colspan="3">Unable to load rooms</td></tr>';
+        }
+    }
+
+    async function deleteRoom(id) {
+        await window.apiRequest(`/api/rooms/${id}`, {method:'DELETE'});
+        loadRooms();
+    }
+
+    document.getElementById('room-form').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const payload = {
+            name: document.getElementById('room-name').value,
+            capacity: Number(document.getElementById('room-capacity').value)
+        };
+        const response = await window.apiRequest('/api/rooms', {method:'POST', body: JSON.stringify(payload)});
+        const message = document.getElementById('room-message');
+        if (response.ok) {
+            message.textContent = 'Room added successfully';
+            message.className = 'message success';
+            event.target.reset();
+            loadRooms();
+        } else {
+            message.textContent = 'Unable to add room';
+            message.className = 'message error';
+        }
+    });
+
+    loadRooms();
+</script>
+</body>
+</html>

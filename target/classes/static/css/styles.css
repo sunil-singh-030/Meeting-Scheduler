@@ -1,0 +1,155 @@
+:root {
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --text: #0f172a;
+    --muted: #64748b;
+    --light: #f8fafc;
+    --border: #e2e8f0;
+    --success: #16a34a;
+    --danger: #dc2626;
+    --panel: #ffffff;
+}
+
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%);
+    color: var(--text);
+    min-height: 100vh;
+}
+.navbar {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding: 16px 24px;
+    background: rgba(255,255,255,0.95);
+    border-bottom:1px solid var(--border);
+    backdrop-filter: blur(8px);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+.brand {
+    font-weight:700;
+    font-size:1.2rem;
+    letter-spacing: -0.02em;
+}
+.nav-links { display:flex; flex-wrap:wrap; gap: 8px; }
+.nav-links a, .login-link {
+    margin-left: 0;
+    padding: 8px 10px;
+    color: var(--primary);
+    text-decoration:none;
+    border-radius: 999px;
+}
+.nav-links a:hover, .login-link:hover {
+    background: #eff6ff;
+}
+.nav-actions {
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
+.auth-status {
+    color: var(--muted);
+    font-size:0.95rem;
+}
+.auth-status.is-authenticated { color: var(--success); }
+.login-link.is-authenticated { color: var(--danger); }
+.container { max-width: 1200px; margin: 0 auto; padding: 24px; }
+.hero-card, .card {
+    background: var(--panel);
+    border:1px solid var(--border);
+    border-radius: 18px;
+    padding: 20px;
+    box-shadow: 0 10px 30px rgba(15,23,42,0.06);
+}
+.hero-card { margin-bottom:20px; background: linear-gradient(135deg, #eff6ff 0%, #ffffff 100%); }
+.hero-caption, .helper-text { color:var(--muted); margin-top: 8px; }
+.stats-grid { display:grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.stat-card h3 { font-size:2rem; margin:0; }
+.inline-form, .stack-form {
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-bottom:14px;
+}
+.stack-form { flex-direction:column; }
+input, select, textarea, button {
+    padding:10px 12px;
+    border-radius:10px;
+    border:1px solid var(--border);
+    font-size:1rem;
+}
+input:focus, select:focus, textarea:focus {
+    outline: 2px solid rgba(37,99,235,0.18);
+    border-color: var(--primary);
+}
+button {
+    background: var(--primary);
+    color:white;
+    cursor:pointer;
+    border:none;
+    font-weight:600;
+}
+button:hover { background: var(--primary-dark); }
+button.secondary { background: #64748b; }
+button.secondary:hover { background: #475569; }
+.auth-card { max-width: 480px; margin: 3rem auto; }
+.auth-tabs {
+    display: flex;
+    border-bottom: 2px solid var(--border);
+    margin-bottom: 1.5rem;
+}
+.tab-btn {
+    flex: 1;
+    padding: 10px 16px;
+    background: transparent;
+    color: var(--muted);
+    border: none;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s ease;
+    margin-bottom: -2px;
+}
+.tab-btn.active {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+    background: transparent;
+}
+.tab-btn:hover:not(.active) {
+    color: var(--text);
+    background: #f1f5f9;
+}
+table {
+    width:100%;
+    border-collapse:collapse;
+    margin-top:12px;
+    background:white;
+}
+th, td {
+    padding:12px;
+    border-bottom:1px solid var(--border);
+    text-align:left;
+}
+.message {
+    margin-top:10px;
+    padding:10px 12px;
+    border-radius:10px;
+    border:1px solid transparent;
+}
+.success { background:#dcfce7; color:var(--success); border-color:#bbf7d0; }
+.error { background:#fee2e2; color:var(--danger); border-color:#fecaca; }
+.slot { padding:8px 0; color: var(--muted); }
+.table-wrapper { overflow-x:auto; }
+@media (max-width: 768px) {
+    .stats-grid { grid-template-columns:1fr; }
+    .navbar { flex-direction:column; gap:10px; }
+    .nav-actions { justify-content:flex-start; }
+    .container { padding: 16px; }
+}

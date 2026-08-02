@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign in / Sign up - Smart Meeting Room Scheduler</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+<nav class="navbar">
+    <div class="brand">Smart Meeting Room Scheduler</div>
+</nav>
+<main class="container">
+    <section class="card auth-card">
+        <div class="auth-tabs">
+            <button id="tab-signin-btn" class="tab-btn active" onclick="switchTab('signin')">Sign In</button>
+            <button id="tab-signup-btn" class="tab-btn" onclick="switchTab('signup')">Sign Up</button>
+        </div>
+
+        <!-- Sign In Section -->
+        <div id="signin-section">
+            <h2>Sign In</h2>
+            <p class="helper-text">Enter your registered Email ID and password to access the scheduler.</p>
+            <form id="signin-form" class="stack-form">
+                <label for="signin-email">Email ID</label>
+                <input id="signin-email" type="email" placeholder="e.g. employee@company.com" value="admin@company.com" required>
+                <label for="signin-password">Password</label>
+                <input id="signin-password" type="password" value="password" required>
+                <button type="submit">Sign In</button>
+            </form>
+        </div>
+
+        <!-- Sign Up Section -->
+        <div id="signup-section" style="display: none;">
+            <h2>Create Account</h2>
+            <p class="helper-text">Register a new account with your Email ID and password.</p>
+            <form id="signup-form" class="stack-form">
+                <label for="signup-email">Email ID</label>
+                <input id="signup-email" type="email" placeholder="name@company.com" required>
+                <label for="signup-password">Password</label>
+                <input id="signup-password" type="password" placeholder="Min 6 characters" required>
+                <label for="signup-role">Role</label>
+                <select id="signup-role" required>
+                    <option value="EMPLOYEE" selected>Employee (Book Rooms)</option>
+                    <option value="ADMIN">Admin (Manage Rooms & System)</option>
+                </select>
+                <button type="submit">Create Account</button>
+            </form>
+        </div>
+
+        <div id="auth-message" class="message" style="display: none;"></div>
+
+        <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+            <p class="helper-text" style="font-size: 0.85rem; margin-bottom: 0.25rem;"><strong>Demo Credentials:</strong></p>
+            <div style="display: flex; gap: 0.5rem; font-size: 0.85rem;">
+                <button type="button" class="secondary" style="font-size: 0.8rem; padding: 4px 8px;" onclick="useDemo('admin@company.com', 'password')">Admin</button>
+                <button type="button" class="secondary" style="font-size: 0.8rem; padding: 4px 8px;" onclick="useDemo('employee@company.com', 'password')">Employee</button>
+            </div>
+        </div>
+    </section>
+</main>
+<script src="/js/app.js"></script>
+<script>
+    function switchTab(tab) {
+        const signinSection = document.getElementById('signin-section');
+        const signupSection = document.getElementById('signup-section');
+        const signinBtn = document.getElementById('tab-signin-btn');
+        const signupBtn = document.getElementById('tab-signup-btn');
+        const message = document.getElementById('auth-message');
+
+        message.style.display = 'none';
+
+        if (tab === 'signin') {
+            signinSection.style.display = 'block';
+            signupSection.style.display = 'none';
+            signinBtn.classList.add('active');
+            signupBtn.classList.remove('active');
+        } else {
+            signinSection.style.display = 'none';
+            signupSection.style.display = 'block';
+            signinBtn.classList.remove('active');
+            signupBtn.classList.add('active');
+        }
+    }
+
+    function useDemo(email, password) {
+        switchTab('signin');
+        document.getElementById('signin-email').value = email;
+        document.getElementById('signin-password').value = password;
+    }
+
+    function showMessage(text, isSuccess) {
+        const message = document.getElementById('auth-message');
+        message.textContent = text;
+        message.className = 'message ' + (isSuccess ? 'success' : 'error');
+        message.style.display = 'block';
+    }
+
+    // Handle Sign In Submit
+    document.getElementById('signin-form').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const payload = {
+            username: document.getElementById('signin-email').value.trim(),
+            password: document.getElementById('signin-password').value
+        };
+        try {
+            const response = await fetch('/api/auth/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            if (response.ok) {
+                const data = await response.json();
+                window.setToken(data.token);
+                showMessage('Welcome back! Redirecting...', true);
+                window.setTimeout(() => window.location.href = '/', 600);
+            } else {
+                let errorText = 'Unable to sign in. Please check your Email ID and password.';
+                try {
+                    const errData = await response.json();
+                    errorText = errData.error || errData.message || errorText;
+                } catch (e) {}
+                showMessage(errorText, false);
+            }
+        } catch (err) {
+            showMessage('Network error during sign in: ' + err.message, false);
+        }
+    });
+
+    // Handle Sign Up Submit
+    document.getElementById('signup-form').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const email = document.getElementById('signup-email').value.trim();
+        const password = document.getElementById('signup-password').value;
+        const role = document.getElementById('signup-role').value;
+
+        const payload = { username: email, password: password, role: role };
+        try {
+            const response = await fetch('/api/auth/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            if (response.ok) {
+                showMessage('Account created successfully! Auto signing in...', true);
+                // Auto sign-in after registration
+                const loginResponse = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: email, password: password })
+                });
+                if (loginResponse.ok) {
+                    const data = await loginResponse.json();
+                    window.setToken(data.token);
+                    window.setTimeout(() => window.location.href = '/', 800);
+                } else {
+                    switchTab('signin');
+                    document.getElementById('signin-email').value = email;
+                    document.getElementById('signin-password').value = password;
+                }
+            } else {
+                let errorText = 'Unable to create account.';
+                try {
+                    const errData = await response.json();
+                    errorText = errData.error || errData.message || errorText;
+                } catch (e) {}
+                showMessage(errorText, false);
+            }
+        } catch (err) {
+            showMessage('Network error during registration: ' + err.message, false);
+        }
+    });
+</script>
+</body>
+</html>

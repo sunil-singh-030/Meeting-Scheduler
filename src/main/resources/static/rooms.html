@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rooms</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+<nav class="navbar">
+    <div class="brand">Smart Meeting Room Scheduler</div>
+    <div class="nav-links">
+        <a href="/">Dashboard</a>
+        <a href="/rooms.html">Rooms</a>
+        <a href="/bookings.html">Bookings</a>
+        <a href="/availability.html">Availability</a>
+        <a href="/optimizer.html">Optimizer</a>
+    </div>
+</nav>
+<main class="container"><section class="card"><h2>Rooms</h2><div id="room-list"></div></section></main>
+<script>
+fetch('/api/rooms').then(r => r.json()).then(rooms => {
+  const container = document.getElementById('room-list');
+  container.innerHTML = '<ul>' + rooms.map(room => `<li>${room.name} (${room.capacity})</li>`).join('') + '</ul>';
+});
+</script>
+</body>
+</html>

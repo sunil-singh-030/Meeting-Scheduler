@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Meeting Room Scheduler</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="brand">Smart Meeting Room Scheduler</div>
+        <div class="nav-links">
+            <a href="/">Dashboard</a>
+            <a href="/rooms.html">Rooms</a>
+            <a href="/bookings.html">Bookings</a>
+            <a href="/availability.html">Availability</a>
+            <a href="/optimizer.html">Optimizer</a>
+        </div>
+        <div class="nav-actions">
+            <span class="auth-status" data-auth-status>Signed out</span>
+            <a href="/login" class="login-link" data-auth-link>Sign in</a>
+        </div>
+    </nav>
+
+    <main class="container">
+        <section class="hero-card">
+            <h1>Meeting scheduling with algorithms in plain sight</h1>
+            <p>Conflict detection, next-slot suggestions, and schedule optimization are all implemented as clean backend services.</p>
+            <p class="hero-caption">Use admin/password or employee/password to explore the secure experience.</p>
+        </section>
+
+        <section class="stats-grid">
+            <article class="card stat-card">
+                <h3 id="total-rooms">0</h3>
+                <p>Total Rooms</p>
+            </article>
+            <article class="card stat-card">
+                <h3 id="today-bookings">0</h3>
+                <p>Today's Bookings</p>
+            </article>
+            <article class="card stat-card">
+                <h3 id="available-rooms">0</h3>
+                <p>Available Rooms</p>
+            </article>
+        </section>
+    </main>
+
+    <script src="/js/app.js"></script>
+    <script>
+        async function loadDashboard() {
+            try {
+                const roomsResponse = await window.apiRequest('/api/rooms');
+                const bookingsResponse = await window.apiRequest('/api/bookings');
+                const rooms = await roomsResponse.json();
+                const bookings = await bookingsResponse.json();
+                const today = new Date().toISOString().slice(0, 10);
+                const todayBookings = bookings.filter(b => b.startTime.startsWith(today));
+                const occupiedRoomIds = new Set(todayBookings.map(b => b.roomId));
+                const availableRooms = rooms.filter(room => !occupiedRoomIds.has(room.id)).length;
+                document.getElementById('total-rooms').textContent = rooms.length;
+                document.getElementById('today-bookings').textContent = todayBookings.length;
+                document.getElementById('available-rooms').textContent = Math.max(0, availableRooms);
+            } catch (error) {
+                document.getElementById('total-rooms').textContent = '--';
+                document.getElementById('today-bookings').textContent = '--';
+                document.getElementById('available-rooms').textContent = '--';
+            }
+        }
+        loadDashboard();
+    </script>
+</body>
+</html>

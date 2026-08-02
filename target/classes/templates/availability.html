@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Availability</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+<nav class="navbar">
+    <div class="brand">Smart Meeting Room Scheduler</div>
+    <div class="nav-links">
+        <a href="/">Dashboard</a>
+        <a href="/rooms.html">Rooms</a>
+        <a href="/bookings.html">Bookings</a>
+        <a href="/availability.html">Availability</a>
+        <a href="/optimizer.html">Optimizer</a>
+    </div>
+    <div class="nav-actions">
+        <span class="auth-status" data-auth-status>Signed out</span>
+        <a href="/login" class="login-link" data-auth-link>Sign in</a>
+    </div>
+</nav>
+
+<main class="container">
+    <section class="card">
+        <h2>Room Availability</h2>
+        <div class="inline-form">
+            <label for="availability-room">Room</label>
+            <select id="availability-room" title="Room"></select>
+            <label for="availability-date">Date</label>
+            <input id="availability-date" type="date" title="Date">
+            <button onclick="loadAvailability()">View Availability</button>
+        </div>
+        <div id="availability-summary"></div>
+        <div id="availability-list"></div>
+        <div class="inline-form">
+            <input id="duration-minutes" type="number" placeholder="Duration (minutes)">
+            <button onclick="loadNextSlot()">Find Next Available Slot</button>
+        </div>
+        <div id="next-slot-result" class="message"></div>
+    </section>
+</main>
+
+<script src="/js/app.js"></script>
+<script>
+    async function loadAvailability() {
+        const roomId = document.getElementById('availability-room').value;
+        const date = document.getElementById('availability-date').value;
+        if (!roomId || !date) return;
+
+        const response = await window.apiRequest(`/api/rooms/${roomId}/availability?date=${date}`);
+        const data = await response.json();
+        const summary = document.getElementById('availability-summary');
+        summary.innerHTML = `<h3>${data.roomName}</h3><p>${data.bookings.length} booking(s) on ${data.date}</p>`;
+        const list = document.getElementById('availability-list');
+        list.innerHTML = '<h4>Free slots</h4>' + data.freeSlots.map(slot => `<div class="slot">${slot.start} → ${slot.end}</div>`).join('');
+    }
+
+    async function loadNextSlot() {
+        const roomId = document.getElementById('availability-room').value;
+        const durationMinutes = document.getElementById('duration-minutes').value;
+        const start = document.getElementById('availability-date').value + 'T09:00';
+        const response = await window.apiRequest(`/api/rooms/${roomId}/next-slot?start=${encodeURIComponent(start)}&durationMinutes=${durationMinutes}`);
+        const slot = await response.json();
+        const result = document.getElementById('next-slot-result');
+        result.className = 'message success';
+        result.textContent = `Suggested slot: ${slot.start} - ${slot.end}`;
+    }
+
+    async function initRooms() {
+        const rooms = await window.apiRequest('/api/rooms').then(r => r.json());
+        const select = document.getElementById('availability-room');
+        select.innerHTML = rooms.map(r => `<option value="${r.id}">${r.name}</option>`).join('');
+        document.getElementById('availability-date').value = new Date().toISOString().slice(0,10);
+        loadAvailability();
+    }
+
+    initRooms();
+</script>
+</body>
+</html>

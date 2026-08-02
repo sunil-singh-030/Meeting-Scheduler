@@ -1,0 +1,9 @@
+com\example\meetingscheduler\service\BookingServiceTest.class
+com\example\meetingscheduler\security\AuthControllerTest.class
+com\example\meetingscheduler\security\GoogleAuthTest.class
+com\example\meetingscheduler\BookingSchedulerAlgorithmTest.class
+com\example\meetingscheduler\repository\BookingRepositoryTest.class
+com\example\meetingscheduler\controller\BookingControllerIntegrationTest.class
+com\example\meetingscheduler\PageControllerTest.class
+com\example\meetingscheduler\integration\BookingApiIntegrationTest.class
+com\example\meetingscheduler\security\AuthSeedIntegrationTest.class

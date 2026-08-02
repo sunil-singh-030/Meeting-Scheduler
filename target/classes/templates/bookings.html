@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bookings</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+<nav class="navbar">
+    <div class="brand">Smart Meeting Room Scheduler</div>
+    <div class="nav-links">
+        <a href="/">Dashboard</a>
+        <a href="/rooms.html">Rooms</a>
+        <a href="/bookings.html">Bookings</a>
+        <a href="/availability.html">Availability</a>
+        <a href="/optimizer.html">Optimizer</a>
+    </div>
+    <div class="nav-actions">
+        <span class="auth-status" data-auth-status>Signed out</span>
+        <a href="/login" class="login-link" data-auth-link>Sign in</a>
+    </div>
+</nav>
+
+<main class="container">
+    <section class="card">
+        <h2>Book a room</h2>
+        <form id="booking-form" class="stack-form">
+            <label for="room-id">Room</label>
+            <select id="room-id" title="Room"></select>
+            <label for="title">Meeting title</label>
+            <input id="title" name="title" placeholder="Meeting title" title="Meeting title" required>
+            <label for="booked-by">Booked by</label>
+            <input id="booked-by" name="bookedBy" placeholder="Booked by" title="Booked by" required>
+            <label for="start-time">Start time</label>
+            <input id="start-time" name="startTime" type="datetime-local" title="Start time" required>
+            <label for="end-time">End time</label>
+            <input id="end-time" name="endTime" type="datetime-local" title="End time" required>
+            <button type="submit">Book</button>
+        </form>
+        <div id="booking-message" class="message"></div>
+    </section>
+
+    <section class="card">
+        <h2>Bookings</h2>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                <tr><th>Title</th><th>Room</th><th>Booked By</th><th>Start</th><th>End</th><th>Action</th></tr>
+                </thead>
+                <tbody id="booking-table-body"></tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<script src="/js/app.js"></script>
+<script>
+    async function loadRooms() {
+        const response = await window.apiRequest('/api/rooms');
+        const rooms = await response.json();
+        const select = document.getElementById('room-id');
+        select.innerHTML = rooms.map(r => `<option value="${r.id}">${r.name}</option>`).join('');
+        const bookedByInput = document.getElementById('booked-by');
+        if (bookedByInput && !bookedByInput.value) {
+            bookedByInput.value = window.getCurrentUsername() || 'employee';
+        }
+    }
+
+    async function loadBookings() {
+        const response = await window.apiRequest('/api/bookings');
+        const bookings = await response.json();
+        const body = document.getElementById('booking-table-body');
+        body.innerHTML = '';
+        bookings.forEach(booking => {
+            const row = document.createElement('tr');
+            row.innerHTML = `<td>${booking.title}</td><td>${booking.roomName}</td><td>${booking.bookedBy}</td><td>${booking.startTime}</td><td>${booking.endTime}</td><td><button onclick="deleteBooking(${booking.id})">Cancel</button></td>`;
+            body.appendChild(row);
+        });
+    }
+
+    async function deleteBooking(id) {
+        await window.apiRequest(`/api/bookings/${id}`, {method:'DELETE'});
+        loadBookings();
+    }
+
+    document.getElementById('booking-form').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const payload = {
+            roomId: Number(document.getElementById('room-id').value),
+            title: document.getElementById('title').value,
+            bookedBy: document.getElementById('booked-by').value,
+            startTime: document.getElementById('start-time').value,
+            endTime: document.getElementById('end-time').value
+        };
+        const response = await window.apiRequest('/api/bookings', {method:'POST', body: JSON.stringify(payload)});
+        const message = document.getElementById('booking-message');
+        if (response.ok) {
+            message.textContent = 'Booking created successfully';
+            message.className = 'message success';
+            event.target.reset();
+            loadBookings();
+        } else {
+            let errorText = 'Booking could not be created';
+            try {
+                const errorData = await response.json();
+                errorText = errorData.error || errorData.message || errorText;
+            } catch (e) {
+                errorText = 'Booking could not be created';
+            }
+            message.textContent = errorText;
+            message.className = 'message error';
+        }
+    });
+
+    loadRooms();
+    loadBookings();
+</script>
+</body>
+</html>
